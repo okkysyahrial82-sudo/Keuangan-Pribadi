@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keuangan Pribadi Digital</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,sans-serif;
+}
+
+body{
+    background:#0b1220;
+    color:white;
+    padding:20px;
+}
+
+.container{
+    max-width:500px;
+    margin:auto;
+}
+
+.card{
+    background:linear-gradient(135deg,#2563eb,#06b6d4);
+    padding:25px;
+    border-radius:25px;
+    margin-bottom:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.3);
+}
+
+.card h3{
+    font-weight:400;
+    opacity:.9;
+}
+
+.saldo{
+    font-size:34px;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.box{
+    background:#111827;
+    padding:18px;
+    border-radius:18px;
+}
+
+.box p{
+    color:#94a3b8;
+    margin-bottom:8px;
+}
+
+.masuk{
+    color:#22c55e;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.keluar{
+    color:#ef4444;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.form{
+    background:#111827;
+    padding:20px;
+    border-radius:20px;
+    margin-bottom:20px;
+}
+
+.form h2{
+    margin-bottom:15px;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    margin-bottom:12px;
+    border:none;
+    border-radius:12px;
+    background:#1f2937;
+    color:white;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#2563eb;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+.riwayat{
+    background:#111827;
+    border-radius:20px;
+    padding:20px;
+}
+
+.item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 0;
+    border-bottom:1px solid #1f2937;
+}
+
+.item:last-child{
+    border-bottom:none;
+}
+
+.ket{
+    font-weight:600;
+}
+
+.tanggal{
+    font-size:12px;
+    color:#94a3b8;
+}
+
+.plus{
+    color:#22c55e;
+    font-weight:bold;
+}
+
+.minus{
+    color:#ef4444;
+    font-weight:bold;
+}
+
+.empty{
+    text-align:center;
+    color:#94a3b8;
+    padding:20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="card">
+    <h3>Total Saldo</h3>
+    <div class="saldo" id="saldo">Rp 0</div>
+</div>
+
+<div class="stats">
+    <div class="box">
+        <p>Pemasukan</p>
+        <div class="masuk" id="totalMasuk">Rp 0</div>
+    </div>
+
+    <div class="box">
+        <p>Pengeluaran</p>
+        <div class="keluar" id="totalKeluar">Rp 0</div>
+    </div>
+</div>
+
+<div class="form">
+    <h2>Tambah Transaksi</h2>
+
+    <input type="text" id="keterangan" placeholder="Contoh: Gaji">
+
+    <input type="number" id="jumlah" placeholder="Nominal">
+
+    <select id="jenis">
+        <option value="masuk">Pemasukan</option>
+        <option value="keluar">Pengeluaran</option>
+    </select>
+
+    <button onclick="tambahTransaksi()">Simpan Transaksi</button>
+</div>
+
+<div class="riwayat">
+    <h2 style="margin-bottom:15px;">Riwayat Transaksi</h2>
+
+    <div id="list">
+        <div class="empty">
+            Belum ada transaksi
+        </div>
+    </div>
+</div>
+
+</div>
+
+<script>
+
+let transaksi = JSON.parse(localStorage.getItem("transaksi")) || [];
+
+function rupiah(nominal){
+    return "Rp " + nominal.toLocaleString("id-ID");
+}
+
+function simpanData(){
+    localStorage.setItem("transaksi",JSON.stringify(transaksi));
+}
+
+function render(){
+
+    let saldo = 0;
+    let masuk = 0;
+    let keluar = 0;
+
+    transaksi.forEach(item=>{
+        if(item.jenis=="masuk"){
+            masuk += item.jumlah;
+            saldo += item.jumlah;
+        }else{
+            keluar += item.jumlah;
+            saldo -= item.jumlah;
+        }
+    });
+
+    document.getElementById("saldo").innerHTML =
+        rupiah(saldo);
+
+    document.getElementById("totalMasuk").innerHTML =
+        rupiah(masuk);
+
+    document.getElementById("totalKeluar").innerHTML =
+        rupiah(keluar);
+
+    const list = document.getElementById("list");
+
+    if(transaksi.length===0){
+        list.innerHTML=
+        `<div class="empty">
+        Belum ada transaksi
+        </div>`;
+        return;
+    }
+
+    list.innerHTML="";
+
+    [...transaksi].reverse().forEach(item=>{
+
+        list.innerHTML += `
+        <div class="item">
+            <div>
+                <div class="ket">${item.keterangan}</div>
+                <div class="tanggal">${item.tanggal}</div>
+            </div>
+
+            <div class="${item.jenis=="masuk"?"plus":"minus"}">
+                ${item.jenis=="masuk"?"+":"-"}
+                ${rupiah(item.jumlah)}
+            </div>
+        </div>
+        `;
+    });
+}
+
+function tambahTransaksi(){
+
+    const keterangan =
+    document.getElementById("keterangan").value;
+
+    const jumlah =
+    parseInt(document.getElementById("jumlah").value);
+
+    const jenis =
+    document.getElementById("jenis").value;
+
+    if(!keterangan || !jumlah){
+        alert("Lengkapi data transaksi");
+        return;
+    }
+
+    transaksi.push({
+        keterangan:keterangan,
+        jumlah:jumlah,
+        jenis:jenis,
+        tanggal:new Date().toLocaleDateString("id-ID")
+    });
+
+    simpanData();
+    render();
+
+    document.getElementById("keterangan").value="";
+    document.getElementById("jumlah").value="";
+}
+
+render();
+
+</script>
+
+</body>
+</html>
